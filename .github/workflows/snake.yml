@@ -1,26 +1,28 @@
-name: Generate Sky-Blue Contribution Snake
+name: Generate contribution snake
 
 on:
   schedule:
-    - cron: "0 0 * * *" # Runs once every day at midnight UTC
-  workflow_dispatch: # Lets you trigger it manually anytime
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
+    timeout-minutes: 5
     steps:
-      - name: Generate github-snake.svg and github-snake-dark.svg
-        uses: Platane/snk/svg-only@v3
+      - uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg?color_snake=0F172A&color_dots=E0F2FE,BAE6FD,38BDF8,0284C7,0369A1
-            dist/github-snake-dark.svg?palette=github-dark&color_snake=38BDF8&color_dots=161b22,0C4A6E,0369A1,0284C7,38BDF8
+            dist/github-snake.svg?color_snake=#0F172A&color_dots=#E0F2FE,#BAE6FD,#38BDF8,#0284C7,#0369A1
+            dist/github-snake-dark.svg?palette=github-dark&color_snake=#38BDF8&color_dots=#161b22,#0C4A6E,#0369A1,#0284C7,#38BDF8
 
-      - name: Push to output branch
-        uses: crazy-max/ghaction-github-pages@v3.1.0
+      - uses: crazy-max/ghaction-github-pages@v4
         with:
           target_branch: output
           build_dir: dist
